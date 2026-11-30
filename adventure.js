@@ -85,9 +85,9 @@ function renderBoat(){
  worlds.forEach((w,i)=>{const dx=(boatX-w.x)*10,dy=(boatY-w.y)*6;const d=Math.hypot(dx,dy);if(d<dist){dist=d;best=i;}});
  near=dist<=115?best:-1;
  buttons.forEach((b,i)=>b.classList.toggle("selected",i===near));
- const message=near<0?"Vaar naar een eiland":("Bij "+worlds[near].name+" · klaar om aan te meren");
+ const message=near<0?"Vaar naar een eiland":("Bij "+worlds[near].name+(closed.has(worlds[near].id)?" · In opbouw":" · klaar om aan te meren"));
  if(status.textContent!==message)status.textContent=message;
- dock.disabled=near<0||closed.has(worlds[near].id);dock.textContent=near<0?"Vaar dichterbij om aan te meren":"Aanmeren bij "+worlds[near].name+" ↵";
+ dock.disabled=near<0||closed.has(worlds[near].id);dock.textContent=near<0?"Vaar dichterbij om aan te meren":closed.has(worlds[near].id)?"In opbouw":"Aanmeren bij "+worlds[near].name+" ↵";
 }
 function enterWorld(i=near){
  if(i<0||closed.has(worlds[i].id))return;
