@@ -9,10 +9,13 @@ const worlds=[
 {id:"media",name:"Media Maker",subtitle:"Filmhaven",x:51,y:70,color:"#8DAFDD",symbol:"▶",shape:"studio"},
 {id:"coder",name:"Coder",subtitle:"Arcadepoort",x:84,y:78,color:"#DCC77D",symbol:"⌘",shape:"arcade"}
 ];
+const closed=new Set(["explorer","musician","coder"]);
 const NS="http://www.w3.org/2000/svg";const svg=document.createElementNS(NS,"svg");svg.setAttribute("viewBox","0 0 1000 600");svg.setAttribute("preserveAspectRatio","none");svg.setAttribute("aria-hidden","true");svg.classList.add("pixel-map-art");
 function rect(x,y,w,h,fill){const e=document.createElementNS(NS,"rect");for(const [k,v] of Object.entries({x,y,width:w,height:h,fill}))e.setAttribute(k,v);svg.appendChild(e)}
 // Pixel ocean with six distinct islands, reefs, boats and wave tiles.
-rect(0,0,1000,600,"#347F9C");\nrect(14,14,972,572,"#56A8BD");\nrect(35,35,930,530,"#65B9C8");
+rect(0,0,1000,600,"#347F9C");
+rect(14,14,972,572,"#56A8BD");
+rect(35,35,930,530,"#65B9C8");
 for(let y=0;y<600;y+=24)for(let x=0;x<1000;x+=32){
  if((x/32*3+y/24*5)%9===0){rect(x+7,y+9,15,4,"#A6D9D7");rect(x+2,y+13,8,3,"#91CED1");}
  if((x/32+y/24*2)%31===0)rect(x+21,y+3,5,5,"#D0E8D9");
@@ -44,7 +47,7 @@ function island(cx,cy,land,kind){
  r(-10,58,20,17,"#8E6D52");r(-17,64,34,6,"#D3B384");r(-10,76,5,13,"#7A5D4B");r(6,76,5,13,"#7A5D4B");
 }
 
-worlds.forEach(w=>island(w.x*10,w.y*6,w.color,w.shape));
+worlds.forEach(w=>island(w.x*10,w.y*6,closed.has(w.id)?"#a6aaa6":w.color,w.shape));
 // Dotted sea routes connect the six islands without competing with labels.
 for(const [a,b] of [[0,1],[1,2],[0,3],[1,4],[2,5],[3,4],[4,5]]){
  const p=positions[a],q=positions[b],n=19;
@@ -84,10 +87,10 @@ function renderBoat(){
  buttons.forEach((b,i)=>b.classList.toggle("selected",i===near));
  const message=near<0?"Vaar naar een eiland":("Bij "+worlds[near].name+" · klaar om aan te meren");
  if(status.textContent!==message)status.textContent=message;
- dock.disabled=near<0;dock.textContent=near<0?"Vaar dichterbij om aan te meren":"Aanmeren bij "+worlds[near].name+" ↵";
+ dock.disabled=near<0||closed.has(worlds[near].id);dock.textContent=near<0?"Vaar dichterbij om aan te meren":"Aanmeren bij "+worlds[near].name+" ↵";
 }
 function enterWorld(i=near){
- if(i<0)return;
+ if(i<0||closed.has(worlds[i].id))return;
  document.querySelector('.world[data-filter="'+worlds[i].id+'"]')?.click();
 }
 worlds.forEach((w,i)=>{
@@ -95,7 +98,7 @@ worlds.forEach((w,i)=>{
  b.style.left=w.x+"%";b.style.top=w.y+"%";
  b.innerHTML='<span class="pixel-world-icon" aria-hidden="true">'+w.symbol+'</span><strong>'+w.name+'</strong><small>'+w.subtitle+'</small>';
  b.setAttribute("aria-label","Open missies van "+w.name);
- b.addEventListener("click",()=>enterWorld(i));layer.appendChild(b);buttons.push(b);
+ if(closed.has(w.id)){b.disabled=true;b.style.filter="grayscale(1)";b.querySelector("small").textContent="🔒 In opbouw";}b.addEventListener("click",()=>enterWorld(i));layer.appendChild(b);buttons.push(b);
 });
 function sail(dx,dy){
  const speed=1.25;const norm=Math.hypot(dx,dy)||1;
